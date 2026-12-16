@@ -88,12 +88,11 @@ Before launch, the operator must confirm the real controller details and complet
 
 Publishing has not been done. For a live deployment:
 
-1. Create the `campuskey-photos` R2 bucket or update the name in `wrangler.jsonc`.
-2. Add the production app origin to Neon Auth trusted domains. The two local development origins are already trusted.
-3. Set `DATABASE_URL` as a Cloudflare Worker secret. `ADMIN_EMAILS`, `ENABLE_DEMO_MODE=false`, Neon Auth JWKS and issuer are in `wrangler.jsonc`.
-4. Build with `npm run build` and deploy with Wrangler. `deploy.json` describes the bundled Worker and assets.
-5. Register and verify the admin email in the app, then confirm role management, deletion, bookings and photo uploads with real accounts. Do not publish sample properties as real homes.
+1. In Cloudflare Workers Builds, use install command `npm ci` and build command `npm run build`. Remove any stale `bun.lock` from the connected repository; this project uses `package-lock.json`.
+2. Create the `campuskey-photos` R2 bucket or update the name in `wrangler.jsonc`.
+3. Add the production app origin to Neon Auth trusted domains. The two local development origins are already trusted.
+4. Set `DATABASE_URL` as a Cloudflare Worker secret. `ADMIN_EMAILS`, `ENABLE_DEMO_MODE=false`, Neon Auth JWKS and issuer are in `wrangler.jsonc`.
+5. Build with `npm run build` and deploy with Wrangler. `deploy.json` describes the bundled Worker and assets.
+6. Register and verify the admin email in the app, then confirm role management, deletion, bookings and photo uploads with real accounts. Do not publish sample properties as real homes.
 
 The hosted Worker needs the `DATABASE_URL` secret and the production origin must be trusted by Neon Auth. Without the database binding, private API operations remain unavailable. The schema was created in the connected Neon database with no demo profiles, listings or requests.
-#   a c c o m m o d a t i o n  
- 
