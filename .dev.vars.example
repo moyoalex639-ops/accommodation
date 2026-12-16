@@ -1,0 +1,5 @@
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+ADMIN_EMAILS=moyoalex639@gmail.com
+ENABLE_DEMO_MODE=false
+NEON_AUTH_JWKS_URL=https://ep-calm-smoke-be841f8q.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth/.well-known/jwks.json
+NEON_AUTH_ISSUER=https://ep-calm-smoke-be841f8q.neonauth.c-9.us-east-2.aws.neon.tech

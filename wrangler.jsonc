@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campuskey",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-11",
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "ADMIN_EMAILS": "moyoalex639@gmail.com",
+    "ENABLE_DEMO_MODE": "false",
+    "NEON_AUTH_JWKS_URL": "https://ep-calm-smoke-be841f8q.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth/.well-known/jwks.json",
+    "NEON_AUTH_ISSUER": "https://ep-calm-smoke-be841f8q.neonauth.c-9.us-east-2.aws.neon.tech"
+  },
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "campuskey-photos" }
+  ]
+}
