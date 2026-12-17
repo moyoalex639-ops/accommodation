@@ -37,6 +37,8 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
   const [password, setPassword] = useState('')
   const [verificationPending, setVerificationPending] = useState(false)
   const [verificationCode, setVerificationCode] = useState('')
+  const [resendBusy, setResendBusy] = useState(false)
+  const [resendSent, setResendSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -168,6 +170,25 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
     }
   }
 
+  async function resendVerificationCode() {
+    if (!neonAuthClient || resendBusy) return
+    setResendBusy(true)
+    setResendSent(false)
+    setError('')
+    try {
+      const result = await neonAuthClient.emailOtp.sendVerificationOtp({
+        email: email.trim().toLowerCase(),
+        type: 'email-verification',
+      })
+      if (result.error) throw new Error(result.error.message || 'Could not resend the verification code.')
+      setResendSent(true)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setResendBusy(false)
+    }
+  }
+
   async function loginDemo(identity: 'student' | 'agent') {
     if (busy) return
     setBusy(true)
@@ -248,6 +269,20 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
           >
             {busy ? 'Verifying…' : 'Verify code'}
           </button>
+          {resendSent ? (
+            <p className="auth-fineprint" role="status">
+              A new code has been requested. Check your inbox.
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="text-link auth-resend-code"
+              disabled={resendBusy}
+              onClick={() => void resendVerificationCode()}
+            >
+              {resendBusy ? 'Sending…' : 'Resend code'}
+            </button>
+          )}
         </section>
       </div>
     )
@@ -416,69 +451,6 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                   </span>
                   <span className="radio-dot" aria-hidden="true" />
                 </button>
-              </div>
-
-              <div className="privacy-panel">
-                <div className="privacy-panel-head">
-                  <span className="privacy-panel-icon">
-                    <IconShield size={18} />
-                  </span>
-                  <div>
-                    <strong>Privacy notice at a glance</strong>
-                    <span>
-                      Your information before you create an account
-                    </span>
-                  </div>
-                </div>
-                <ul className="privacy-points">
-                  <li>
-                    <strong>Who collects your data:</strong> {CONTROLLER.name},{' '}
-                    {CONTROLLER.address}. Contact:{' '}
-                    <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
-                  </li>
-                  <li>
-                    <strong>What we collect and why:</strong> your name, phone,
-                    email and sign-in ID to create and secure your account; your
-                    role to keep student and agent accounts separate; date of
-                    birth (optional, students only) for account support; listing
-                    details and photos (agents) to publish homes; request details
-                    to send to the agent you choose.
-                  </li>
-                  <li>
-                    <strong>Is it compulsory?</strong> Yes for account data. If
-                    you do not give it, you cannot create an account. Date of
-                    birth is optional.
-                  </li>
-                  <li>
-                    <strong>Who receives it:</strong> Neon (database and sign-in),
-                    Cloudflare (hosting and storage), and the agent you contact
-                    (your name, phone and request). We do not sell your data.
-                  </li>
-                  <li>
-                    <strong>Outside Zimbabwe:</strong> Neon processes the
-                    database and sign-in service in AWS us-east-2 in the United
-                    States. Cloudflare also processes site and photo data
-                    outside Zimbabwe. Transfer safeguards and processor terms
-                    must be confirmed before public launch.
-                  </li>
-                  <li>
-                    <strong>How long:</strong> while your account is active, and
-                    only as long as needed or as the law requires.
-                  </li>
-                  <li>
-                    <strong>Your rights:</strong> access, correction, deletion of
-                    false or misleading data, objection and withdrawal of consent.
-                    See the full Privacy Notice for details.
-                  </li>
-                </ul>
-                <a
-                  className="text-link"
-                  href="/privacy"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Read the full Privacy Notice <IconArrow size={14} />
-                </a>
               </div>
 
               <fieldset className="consent-fieldset">

@@ -951,6 +951,11 @@ export function Header() {
 export function Footer() {
   const { session, profile, path, navigate, switchDemo, toast } = useApp()
   const role = profile?.role ?? null
+  const [rawPathname] = path.split('?')
+  const pathname = rawPathname.length > 1 && rawPathname.endsWith('/')
+    ? rawPathname.slice(0, -1)
+    : rawPathname
+  const isAuthPage = pathname === '/login' || pathname === '/signup'
 
   async function openAgent() {
     if (session?.mode === 'local') {
@@ -990,43 +995,45 @@ export function Footer() {
             book a spot or plan a viewing.
           </p>
         </div>
-        <div className="footer-col">
-          <h3>Explore</h3>
-          <button type="button" onClick={() => navigate('/')}>
-            Find a home
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate(role === 'admin' ? '/admin' : role === 'agent' ? '/agent' : '/dashboard')}
-          >
-            {role === 'admin'
-              ? 'Administration'
-              : role === 'agent'
-              ? 'Agent workspace'
-              : role === 'student'
-                ? 'My requests'
-                : 'My account'}
-          </button>
-          <button type="button" onClick={() => void openAgent()}>
-            List a property
-          </button>
-          {(!session?.user || session?.mode === 'local') && (
-            <>
-              <button type="button" onClick={() => navigate('/login')}>
-                Sign in
-              </button>
-              <button type="button" onClick={() => navigate('/signup')}>
-                Create account
-              </button>
-            </>
-          )}
-          <button type="button" onClick={() => navigate('/privacy')}>
-            Privacy Notice
-          </button>
-          <button type="button" onClick={() => navigate('/terms')}>
-            Terms of Use
-          </button>
-        </div>
+        {!isAuthPage && (
+                  <div className="footer-col">
+                    <h3>Explore</h3>
+                    <button type="button" onClick={() => navigate('/')}>
+                      Find a home
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(role === 'admin' ? '/admin' : role === 'agent' ? '/agent' : '/dashboard')}
+                    >
+                      {role === 'admin'
+                        ? 'Administration'
+                        : role === 'agent'
+                        ? 'Agent workspace'
+                        : role === 'student'
+                          ? 'My requests'
+                          : 'My account'}
+                    </button>
+                    <button type="button" onClick={() => void openAgent()}>
+                      List a property
+                    </button>
+                    {(!session?.user || session?.mode === 'local') && (
+                      <>
+                        <button type="button" onClick={() => navigate('/login')}>
+                          Sign in
+                        </button>
+                        <button type="button" onClick={() => navigate('/signup')}>
+                          Create account
+                        </button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => navigate('/privacy')}>
+                      Privacy Notice
+                    </button>
+                    <button type="button" onClick={() => navigate('/terms')}>
+                      Terms of Use
+                    </button>
+                  </div>
+        )}
         <div className="footer-col footer-pay">
           <h3>Payments stay with your agent</h3>
           <p>
