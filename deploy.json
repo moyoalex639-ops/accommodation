@@ -2,7 +2,7 @@
   "entrypoint": "index.js",
   "compatibilityDate": "2026-11-11",
   "modules": [
-    { "name": "index.js", "type": "esm", "path": "./dist/campuskey/index.js" }
+    { "name": "index.js", "type": "esm", "path": "./dist/accommodation/index.js" }
   ],
   "assetsDirectory": "./dist/client",
   "spa": true

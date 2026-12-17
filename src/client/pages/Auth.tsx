@@ -135,21 +135,13 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
             otp: verificationCode.trim(),
           })
           if (verified.error) throw new Error(verified.error.message || 'That verification code is invalid or expired.')
-          clearNeonAccessToken()
           const signedIn = await neonAuthClient.signIn.email({ email: email.trim().toLowerCase(), password, rememberMe: true })
           if (signedIn.error) throw new Error(signedIn.error.message || 'Email verified. Please sign in to continue.')
+          clearNeonAccessToken()
           const current = await refreshSession()
-          await api('/api/consent', {
-            method: 'POST',
-            body: JSON.stringify({
-              termsAccepted: true,
-              privacyAccepted: true,
-              ageConfirmed: true,
-              crossBorderAccepted: true,
-              marketingOptIn: marketing,
-            }),
-          })
-          toast('Email verified and account created.', 'success')
+          // The profile does not exist yet, so consent is recorded on /welcome
+          // (signupReturnTo carries consent=1) right after the profile is created.
+          toast('Email verified. Finish setting up your account.', 'success')
           navigate(current?.profile?.role === 'admin' ? '/admin' : signupReturnTo())
           return
         }

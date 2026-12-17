@@ -10,7 +10,8 @@ export default {
   ): Promise<Response> {
     try {
       return await app.fetch(request, env, ctx)
-    } catch {
+    } catch (error) {
+      console.error('Unhandled worker error', error)
       return Response.json(
         { error: 'Sign-in setup is unavailable. Please try again later.' },
         {

@@ -544,6 +544,7 @@ test('search filters by word, room type, price, area and sorts results', async (
   expect(await ids('q=Zambezi&maxPrice=150')).toEqual([cheap.id])
   expect(await ids('q=Zambezi&minPrice=150&maxPrice=300')).toEqual([mid.id])
   expect(await ids('q=Zambezi&area=famona')).toEqual([mid.id])
+  expect(await ids('q=zambezi')).toEqual([mid.id, cheap.id])
   expect(await ids('q=NoSuchPlaceName')).toEqual([])
   // LIKE wildcards in the query are treated as literal characters.
   expect(await ids('q=%25%25%25Zambezi')).toEqual([])
@@ -736,8 +737,8 @@ test('students enquire, book a spot and request viewings while agents manage the
   expect(bookingResponse.status).toBe(201)
   const booking = (await bookingResponse.json()).request
   expect(booking).toMatchObject({ type: 'booking', status: 'pending' })
-  // Payment instructions reach the student on their own booking only.
-  expect(booking.agent.paymentDetails).toContain('EcoCash')
+  // Payment instructions stay hidden until the agent confirms the booking.
+  expect(booking.agent.paymentDetails).toBeUndefined()
 
   const viewingResponse = await call('/api/requests', {
     user: 'student-flow',
@@ -833,7 +834,9 @@ test('students enquire, book a spot and request viewings while agents manage the
   // Confirm the booking: the last spot is taken.
   const confirmed = await action('agent-flow', booking.id, 'confirm')
   expect(confirmed.status).toBe(200)
-  expect((await confirmed.json()).request.status).toBe('confirmed')
+  const confirmedBody = (await confirmed.json()).request
+  expect(confirmedBody.status).toBe('confirmed')
+  expect(confirmedBody.agent.paymentDetails).toContain('EcoCash')
   const afterConfirm = (await (await call(`/api/listings/${listing.id}`)).json())
     .listing
   expect(afterConfirm.roomsAvailable).toBe(0)

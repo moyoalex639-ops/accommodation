@@ -114,7 +114,10 @@ async function addMissingColumns(
 }
 
 const ready = new WeakMap<DbPool, Promise<void>>()
-export function ensureSchema(db: DbPool): Promise<void> {
+const readyKeys = new Set<string>()
+/** `key` identifies a database across requests when pools are created per request. */
+export function ensureSchema(db: DbPool, key?: string): Promise<void> {
+  if (key && readyKeys.has(key)) return Promise.resolve()
   let pending = ready.get(db)
   if (!pending) {
     pending = (async () => {
@@ -140,6 +143,7 @@ export function ensureSchema(db: DbPool): Promise<void> {
         ['listing_deposit_usd', 'INTEGER NOT NULL DEFAULT 0'],
         ['listing_agent_fee_usd', 'INTEGER NOT NULL DEFAULT 0'],
       ])
+      if (key) readyKeys.add(key)
     })().catch((error) => {
       ready.delete(db)
       throw error
@@ -306,7 +310,7 @@ export const mapRequest = (row: RequestRow): AccommodationRequest => {
     contactName: row.agent_contact,
     phone: row.agent_phone,
   }
-  if (row.type === 'booking')
+  if (row.type === 'booking' && row.status === 'confirmed')
     agent.paymentDetails = row.agent_payment ?? null
   return {
     id: row.id,

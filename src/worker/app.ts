@@ -25,16 +25,14 @@ import {
 } from './db'
 import { Pool } from '@neondatabase/serverless'
 
-const POOLS = new Map<string, DbPool>()
-function getDbPool(env: Env): DbPool | null {
+/**
+ * Workers cannot reuse I/O objects (sockets) across requests, so a Neon Pool is
+ * created for each request and closed afterwards instead of being cached.
+ */
+function createDbPool(env: Env): DbPool | null {
   if (env.DB) return env.DB
   if (!env.DATABASE_URL) return null
-  let pool = POOLS.get(env.DATABASE_URL)
-  if (!pool) {
-    pool = new Pool({ connectionString: env.DATABASE_URL }) as unknown as DbPool
-    POOLS.set(env.DATABASE_URL, pool)
-  }
-  return pool
+  return new Pool({ connectionString: env.DATABASE_URL }) as unknown as DbPool
 }
 import { ensureDemoData } from './seed'
 import { imageUrlFor, UPLOAD_KEY_RE } from '../shared/images'
@@ -48,7 +46,7 @@ import {
 
 type AppContext = {
   Bindings: Env
-  Variables: { user: AuthUser; db: DbPool }
+  Variables: { user: AuthUser; db: DbPool; pool: DbPool | null }
 }
 type Authenticate = (request: Request, env: Env) => Promise<AuthUser | null>
 
@@ -235,7 +233,7 @@ type ListingFields = {
   roomsAvailable: number
   amenities: string
   imageKey?: string | null
-  attachmentKeys: string[]
+  attachmentKeys: string[] | undefined
 }
 
 function parseListingInput(body: unknown): ListingFields {
@@ -283,7 +281,7 @@ function parseListingInput(body: unknown): ListingFields {
     amenities: JSON.stringify(amenities),
     imageKey,
     attachmentKeys: (() => {
-      if (body.attachmentKeys === undefined) return []
+      if (body.attachmentKeys === undefined) return undefined
       const maxAdditional = imageKey ? 4 : 5
       if (!Array.isArray(body.attachmentKeys) || body.attachmentKeys.length > maxAdditional)
         throw new InputError(`Choose up to ${maxAdditional} additional photos.`)
@@ -334,7 +332,20 @@ export function createApp(authenticate: Authenticate = currentUser) {
 
   app.use('/api/*', async (c, next) => {
     c.header('Cache-Control', 'private, no-store')
-    await next()
+    const pool = createDbPool(c.env)
+    c.set('pool', pool)
+    try {
+      await next()
+    } finally {
+      if (pool && !c.env.DB) {
+        const closing = Promise.resolve(pool.end?.()).catch(() => undefined)
+        try {
+          c.executionCtx.waitUntil(closing)
+        } catch {
+          // No execution context (tests); the pool closes on its own.
+        }
+      }
+    }
   })
 
   app.use(
@@ -348,10 +359,11 @@ export function createApp(authenticate: Authenticate = currentUser) {
   async function prepareDatabase(c: {
     env: Env
     req: { raw: Request }
+    get: (key: 'pool') => DbPool | null
   }): Promise<DbPool | null> {
-    const db = getDbPool(c.env)
+    const db = c.get('pool')
     if (!db) return null
-    await ensureSchema(db)
+    await ensureSchema(db, c.env.DB ? undefined : c.env.DATABASE_URL)
     if (isLocalPreview(c.req.raw, c.env)) await ensureDemoData(db)
     return db
   }
@@ -424,7 +436,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
     const user = await authenticate(c.req.raw, c.env)
     let database = false
     let profile = null
-    if (getDbPool(c.env)) {
+    if (c.get('pool')) {
       const db = await prepareDatabase(c)
       database = Boolean(db)
       if (db && user) {
@@ -513,7 +525,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
       const like = `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`
       const n = binds.length
       where.push(
-        `(l.title LIKE $${n + 1} OR l.description LIKE $${n + 2} OR l.area LIKE $${n + 3} OR l.address LIKE $${n + 4})`,
+        `(l.title ILIKE $${n + 1} OR l.description ILIKE $${n + 2} OR l.area ILIKE $${n + 3} OR l.address ILIKE $${n + 4})`,
       )
       binds.push(like, like, like, like)
     }
@@ -1116,7 +1128,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
         fields.roomsAvailable,
         fields.amenities,
         fields.imageKey ?? null,
-        JSON.stringify(fields.attachmentKeys),
+        JSON.stringify(fields.attachmentKeys ?? []),
         now,
         now,
       ],
@@ -1144,6 +1156,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
     const nextImageKey =
       fields.imageKey === undefined ? existing.image_key : fields.imageKey
     const oldAttachmentKeys = storedAttachmentKeys(existing.attachment_keys)
+    const nextAttachmentKeys = fields.attachmentKeys ?? oldAttachmentKeys
     await access.db.query(
       `UPDATE listings SET
          title = $1, description = $2, area = $3, address = $4, distance_km = $5,
@@ -1163,7 +1176,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
         fields.roomsAvailable,
         fields.amenities,
         nextImageKey,
-        JSON.stringify(fields.attachmentKeys),
+        JSON.stringify(nextAttachmentKeys),
         Date.now(),
         id,
         access.sub,
@@ -1177,7 +1190,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
     ) {
       await c.env.FILES.delete(existing.image_key).catch(() => undefined)
     }
-    if (c.env.FILES) await Promise.all(oldAttachmentKeys.filter((key) => !fields.attachmentKeys.includes(key) && UPLOAD_KEY_RE.test(key)).map((key) => c.env.FILES!.delete(key).catch(() => undefined)))
+    if (c.env.FILES) await Promise.all(oldAttachmentKeys.filter((key) => !nextAttachmentKeys.includes(key) && UPLOAD_KEY_RE.test(key)).map((key) => c.env.FILES!.delete(key).catch(() => undefined)))
     const { rows: rowRows2 } = await access.db.query<ListingRow>(
       `SELECT ${LISTING_COLUMNS} ${LISTING_FROM} WHERE l.id = $1`,
       [id],
@@ -1260,6 +1273,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
   )
   app.onError((error, c) => {
     if (error instanceof InputError) return c.json({ error: error.message }, 400)
+    console.error('Request failed', c.req.method, c.req.path, error)
     return c.json({ error: 'Something went wrong. Please try again.' }, 500)
   })
   return app
