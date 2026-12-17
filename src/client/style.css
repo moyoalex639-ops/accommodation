@@ -5238,3 +5238,10 @@ textarea::placeholder {
   margin: 10px 0 18px;
   text-align: right;
 }
+
+
+.auth-grid-signup {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin-inline: auto;
+}

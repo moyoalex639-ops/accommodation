@@ -290,65 +290,67 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
 
   return (
     <div className="auth-page container">
-      <div className="auth-grid">
-        <aside className="auth-copy">
-          <span className="eyebrow">Privacy and consent</span>
-          <h1>
-            Your data.
-            <br />
-            <em>Your choice.</em>
-          </h1>
-          <p>
-            We explain how personal data is used before you sign up and keep a record
-            of your consent choices.
-          </p>
-          <ul className="welcome-list">
-            <li>
-              <span>
-                <IconShield size={16} />
-              </span>
-              <div>
-                <strong>Notice before collection</strong>
-                <p>
-                  You see who collects your data, why, who receives it and how
-                  long we keep it.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>
-                <IconCheck size={16} />
-              </span>
-              <div>
-                <strong>Separate choices</strong>
-                <p>
-                  Account consent, cross-border transfer consent and optional
-                  marketing consent are not bundled together.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>
-                <IconUser size={16} />
-              </span>
-              <div>
-                <strong>Your rights</strong>
-                <p>
-                  Ask about your data or your consent choices at{' '}
-                  {PRIVACY_EMAIL}.
-                </p>
-              </div>
-            </li>
-          </ul>
-          <div className="auth-contact-card">
-            <strong>Data controller</strong>
-            <p>
-              {CONTROLLER.name}, {CONTROLLER.address}
+      <div className={pageMode === 'signup' ? 'auth-grid auth-grid-signup' : 'auth-grid'}>
+        {pageMode === 'login' && (
+  <aside className="auth-copy">
+            <span className="eyebrow">Privacy and consent</span>
+            <h1>
+              Your data.
               <br />
-              <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+              <em>Your choice.</em>
+            </h1>
+            <p>
+              We explain how personal data is used before you sign up and keep a record
+              of your consent choices.
             </p>
-          </div>
-        </aside>
+            <ul className="welcome-list">
+              <li>
+                <span>
+                  <IconShield size={16} />
+                </span>
+                <div>
+                  <strong>Notice before collection</strong>
+                  <p>
+                    You see who collects your data, why, who receives it and how
+                    long we keep it.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>
+                  <IconCheck size={16} />
+                </span>
+                <div>
+                  <strong>Separate choices</strong>
+                  <p>
+                    Account consent, cross-border transfer consent and optional
+                    marketing consent are not bundled together.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>
+                  <IconUser size={16} />
+                </span>
+                <div>
+                  <strong>Your rights</strong>
+                  <p>
+                    Ask about your data or your consent choices at{' '}
+                    {PRIVACY_EMAIL}.
+                  </p>
+                </div>
+              </li>
+            </ul>
+            <div className="auth-contact-card">
+              <strong>Data controller</strong>
+              <p>
+                {CONTROLLER.name}, {CONTROLLER.address}
+                <br />
+                <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+              </p>
+            </div>
+          </aside>
+)}
 
         <div className="auth-card">
           <div className="auth-tabs" role="tablist" aria-label="Account access">
