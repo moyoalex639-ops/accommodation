@@ -9,6 +9,8 @@ export type AppContextValue = {
   path: string
   navigate: (to: string, options?: { replace?: boolean }) => void
   refreshSession: () => Promise<Session | null>
+  pendingSignupPhone: string
+  setPendingSignupPhone: (phone: string) => void
   switchDemo: (identity: 'student' | 'agent') => Promise<void>
   toast: (message: string, tone?: ToastTone) => void
 }

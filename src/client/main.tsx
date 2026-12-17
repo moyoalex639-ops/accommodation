@@ -18,6 +18,7 @@ type ToastItem = { id: string; message: string; tone: ToastTone }
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
+  const [pendingSignupPhone, setPendingSignupPhone] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [path, setPath] = useState(location.pathname + location.search)
@@ -177,6 +178,8 @@ function App() {
         path,
         navigate,
         refreshSession,
+        pendingSignupPhone,
+        setPendingSignupPhone,
         switchDemo,
         toast,
       }}

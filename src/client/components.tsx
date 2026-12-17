@@ -1292,6 +1292,7 @@ export function ProfileForm({
   role,
   initial,
   defaultMarketingOptIn = false,
+  defaultPhone = '',
   submitLabel,
   onSubmit,
   onCancel,
@@ -1299,13 +1300,14 @@ export function ProfileForm({
   role: Role
   initial?: Profile | null
   defaultMarketingOptIn?: boolean
+  defaultPhone?: string
   submitLabel: string
   onSubmit: (values: ProfileValues) => Promise<void>
   onCancel?: () => void
 }) {
   const prefix = useId()
   const [fullName, setFullName] = useState(initial?.fullName ?? '')
-  const [phone, setPhone] = useState(initial?.phone ?? '')
+  const [phone, setPhone] = useState(initial?.phone ?? defaultPhone)
   const [dateOfBirth, setDateOfBirth] = useState(initial?.dateOfBirth ?? '')
   const [agencyName, setAgencyName] = useState(initial?.agencyName ?? '')
   const [paymentDetails, setPaymentDetails] = useState(
@@ -1380,6 +1382,7 @@ export function ProfileForm({
             placeholder="e.g. +263 77 000 0100"
             disabled={busy}
           />
+          {!isAgent && <span className="field-hint">Agents you contact can see this number to respond to your request.</span>}
         </div>
       </div>
 

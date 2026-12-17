@@ -15,7 +15,7 @@ import {
 type AuthMode = 'login' | 'signup'
 
 export function Auth({ mode: pageMode }: { mode: AuthMode }) {
-  const { session, profile, path, navigate, refreshSession, switchDemo, toast } =
+  const { session, profile, path, navigate, refreshSession, switchDemo, toast, setPendingSignupPhone } =
     useApp()
   const query = new URLSearchParams(path.split('?')[1] ?? '')
   const roleParam = query.get('role')
@@ -33,6 +33,7 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
   const [crossBorder, setCrossBorder] = useState(false)
   const [marketing, setMarketing] = useState(false)
   const [fullName, setFullName] = useState('')
+  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [verificationPending, setVerificationPending] = useState(false)
@@ -80,9 +81,10 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
     )
   }
 
+  const validPhone = /^[0-9+()\s-]+$/.test(phone.trim()) && (phone.match(/\d/g)?.length ?? 0) >= 7 && phone.trim().length <= 20
   const canSignup =
     Boolean(role) &&
-    (mode !== 'neon' || (email.includes('@') && password.length >= 8 && (verificationPending || fullName.trim().length >= 2))) &&
+    (mode !== 'neon' || (email.includes('@') && password.length >= 8 && (verificationPending || (fullName.trim().length >= 2 && validPhone)))) &&
     terms &&
     privacy &&
     age &&
@@ -158,6 +160,7 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
           callbackURL: new URL(signupReturnTo(), window.location.origin).toString(),
         })
         if (result.error) throw new Error(result.error.message || 'Could not create your account.')
+        setPendingSignupPhone(phone.trim())
         setVerificationPending(true)
         toast('Check your email for a 6-digit verification code.', 'success')
       } else {
@@ -397,6 +400,11 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                   {!verificationPending && <div className="field">
                     <label htmlFor="signup-name">Full name</label>
                     <input id="signup-name" type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} disabled={busy} />
+                  </div>}
+                  {!verificationPending && <div className="field">
+                    <label htmlFor="signup-phone">Phone / WhatsApp</label>
+                    <input id="signup-phone" type="tel" autoComplete="tel" minLength={7} maxLength={20} value={phone} onChange={(event) => setPhone(event.target.value)} disabled={busy} placeholder="e.g. +263 77 000 0100" />
+                    <small className="field-hint">Agents you contact can see this number to respond to your request.</small>
                   </div>}
                   <div className="field">
                     <label htmlFor="signup-email">Email</label>

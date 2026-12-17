@@ -13,7 +13,7 @@ import {
 } from '../icons'
 
 export function Welcome() {
-  const { session, profile, path, navigate, refreshSession, toast } = useApp()
+  const { session, profile, path, navigate, refreshSession, toast, pendingSignupPhone, setPendingSignupPhone } = useApp()
   const query = new URLSearchParams(path.split('?')[1] ?? '')
   const roleParam = query.get('role')
   const consentParam = query.get('consent') === '1'
@@ -33,6 +33,7 @@ export function Welcome() {
       method: 'PUT',
       body: JSON.stringify({ role, ...values }),
     })
+    setPendingSignupPhone('')
     if (consentParam) {
       await api('/api/consent', {
         method: 'POST',
@@ -250,6 +251,7 @@ export function Welcome() {
               <ProfileForm
                 key={role}
                 role={role}
+                defaultPhone={pendingSignupPhone}
                 defaultMarketingOptIn={marketingParam}
                 submitLabel={
                   role === 'agent' ? 'Create agent account' : 'Create student account'
