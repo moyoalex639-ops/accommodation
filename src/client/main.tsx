@@ -6,7 +6,7 @@ import { Footer, Header, PageLoader, Redirect } from './components'
 import { AppContext, type ToastTone } from './context'
 import { AgentDashboard } from './pages/AgentDashboard'
 import { AdminDashboard } from './pages/AdminDashboard'
-import { Auth } from './pages/Auth'
+import { Auth, PasswordReset } from './pages/Auth'
 import { Dashboard } from './pages/Dashboard'
 import { Home } from './pages/Home'
 import { PrivacyNotice, TermsOfUse } from './pages/Legal'
@@ -106,6 +106,12 @@ function App() {
     if (pathname === '/login') return <Auth key={path} mode="login" />
 
     if (pathname === '/signup') return <Auth key={path} mode="signup" />
+
+    if (pathname === '/forgot-password')
+      return <PasswordReset key={path} mode="request" />
+
+    if (pathname === '/reset-password')
+      return <PasswordReset key={path} mode="reset" />
 
     if (pathname === '/privacy') return <PrivacyNotice />
 

@@ -7,10 +7,3 @@ export const CONTROLLER = {
   address: 'Bulawayo, Zimbabwe',
   email: PRIVACY_EMAIL,
 }
-
-export const POTRAZ = {
-  name: 'Postal and Telecommunications Regulatory Authority of Zimbabwe (POTRAZ)',
-  email: 'dataprotectionunit@dpa.zw',
-  altEmail: 'regulator@potraz.zw',
-  phone: '+263 242 333032/46/48',
-}

@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react'
-import {
-  CONTROLLER,
-  LEGAL_UPDATED,
-  POTRAZ,
-  PRIVACY_EMAIL,
-} from '../../shared/legal'
+import { CONTROLLER, LEGAL_UPDATED, PRIVACY_EMAIL } from '../../shared/legal'
 import { useApp } from '../context'
 import { IconArrow, IconShield } from '../icons'
 
@@ -39,11 +34,7 @@ function LegalPage({
           <IconShield size={18} />
           <p>
             Questions or requests about your personal data? Email{' '}
-            <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>. You can also
-            complain to POTRAZ at{' '}
-            <a href={`mailto:${POTRAZ.email}`}>{POTRAZ.email}</a> or{' '}
-            <a href={`mailto:${POTRAZ.altEmail}`}>{POTRAZ.altEmail}</a>, or call{' '}
-            {POTRAZ.phone}.
+            <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
           </p>
         </div>
       </div>
@@ -56,7 +47,7 @@ export function PrivacyNotice() {
     <LegalPage
       eyebrow="Privacy"
       title="Privacy Notice"
-      intro="This notice explains how CampusKey collects, uses, shares and protects personal data. It is written in simple English and follows the Cyber and Data Protection Act [Chapter 12:07] (CDPA) and POTRAZ guidelines."
+      intro="This notice explains how CampusKey collects, uses, shares and protects personal data in plain language."
     >
       <section>
         <h2>1. Who is the data controller?</h2>
@@ -151,18 +142,14 @@ export function PrivacyNotice() {
         <h2>5. Transfers outside Zimbabwe</h2>
         <p>
           Neon provides PostgreSQL and Neon Auth in AWS us-east-2 in the United
-          States; Cloudflare hosts the app and stores listing photos. Zimbabwe's
-          Cyber and Data Protection Act requires an adequate
-          level of protection for transfers (section 28); where that is not
-          available, a specific section 29 condition must apply. The 2024
-          Regulations also require notice to POTRAZ of intended transfers.
+          States; Cloudflare hosts the app and stores listing photos. We will
+          document the basis and safeguards for processing data outside Zimbabwe,
+          as well as our processor agreements, retention periods and security controls.
         </p>
         <p>
-          Before launch, CampusKey will document the transfer basis, safeguards,
-          processor agreements, retention periods and security controls. A
-          transfer-consent checkbox does not replace these safeguards or the
-          POTRAZ notice. Data will be retained only as long as needed for the
-          stated purposes or as the law requires.
+          Data will be retained only as long as needed for the stated purposes
+          or as the law requires. A consent choice does not replace safeguards
+          required by applicable law.
         </p>
       </section>
 
@@ -181,12 +168,9 @@ export function PrivacyNotice() {
         <p>
           We use technical and organisational measures to protect personal data,
           including access controls and secure connections. The operator must
-          confirm and document production controls and processor agreements
-          before launch. Under the 2024 Regulations, a personal data breach must
-          be reported to POTRAZ on Form DP3 within 24 hours of awareness. Where
-          it is likely to create a high risk, affected people must also be told
-          within 72 hours; the operator must establish and test a procedure to
-          meet these deadlines.
+          confirm and document production controls and processor agreements.
+          Personal data breaches will be handled and reported to the relevant
+          authorities and affected people where applicable law requires it.
         </p>
       </section>
 
@@ -200,7 +184,7 @@ export function PrivacyNotice() {
           <li>ask us to delete false or misleading data;</li>
           <li>object to processing, including direct marketing, free of charge;</li>
           <li>withdraw consent at any time; and</li>
-          <li>complain to POTRAZ.</li>
+          <li>raise a complaint with the relevant supervisory authority.</li>
         </ul>
         <p>
           To use these rights, email{' '}
@@ -209,12 +193,6 @@ export function PrivacyNotice() {
           choice at any time in your account settings or by emailing us.
           Withdrawing consent for account data means we may need to close your
           account.
-        </p>
-        <p>
-          You can complain to {POTRAZ.name} at{' '}
-          <a href={`mailto:${POTRAZ.email}`}>{POTRAZ.email}</a> or{' '}
-          <a href={`mailto:${POTRAZ.altEmail}`}>{POTRAZ.altEmail}</a>, or call{' '}
-          {POTRAZ.phone}.
         </p>
       </section>
 

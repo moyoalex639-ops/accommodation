@@ -5223,3 +5223,18 @@ textarea::placeholder {
 .attachment-thumb { width: 90px; height: 72px; object-fit: cover; border-radius: 8px; margin: 8px 8px 0 0; }
 .detail-gallery { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; }
 .detail-gallery img { width: 120px; height: 88px; border-radius: 10px; object-fit: cover; }
+
+
+.auth-flow-page {
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.auth-flow-card {
+  margin-top: 12px;
+}
+
+.auth-forgot-password {
+  margin: 10px 0 18px;
+  text-align: right;
+}

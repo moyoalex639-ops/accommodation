@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CONTROLLER, POTRAZ, PRIVACY_EMAIL } from '../../shared/legal'
+import { CONTROLLER, PRIVACY_EMAIL } from '../../shared/legal'
 import { api, errorMessage } from '../api'
 import { clearNeonAccessToken, neonAuthClient } from '../neon-auth'
 import { useApp } from '../context'
@@ -125,14 +125,14 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
         navigate(safeNext || (role === 'agent' ? '/agent' : '/dashboard'))
       } else if (mode === 'neon' && neonAuthClient) {
         if (verificationPending) {
-          if (verificationCode.trim().length < 6) throw new Error('Enter the 6-digit code sent to your email.')
+          if (!/^\d{6}$/.test(verificationCode.trim())) throw new Error('Enter the 6-digit code sent to your email.')
           const verified = await neonAuthClient.emailOtp.verifyEmail({
             email: email.trim().toLowerCase(),
             otp: verificationCode.trim(),
           })
           if (verified.error) throw new Error(verified.error.message || 'That verification code is invalid or expired.')
           clearNeonAccessToken()
-          const signedIn = await neonAuthClient.signIn.email({ email: email.trim().toLowerCase(), password })
+          const signedIn = await neonAuthClient.signIn.email({ email: email.trim().toLowerCase(), password, rememberMe: true })
           if (signedIn.error) throw new Error(signedIn.error.message || 'Email verified. Please sign in to continue.')
           const current = await refreshSession()
           await api('/api/consent', {
@@ -194,7 +194,7 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
     setError('')
     try {
       if (!neonAuthClient) throw new Error('Sign-in is not configured for this app.')
-      const result = await neonAuthClient.signIn.email({ email: email.trim().toLowerCase(), password })
+      const result = await neonAuthClient.signIn.email({ email: email.trim().toLowerCase(), password, rememberMe: true })
       if (result.error) throw new Error(result.error.message || 'Email or password is incorrect.')
       clearNeonAccessToken()
       const current = await refreshSession()
@@ -214,6 +214,45 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
     navigate('/login')
   }
 
+  if (pageMode === 'signup' && mode === 'neon' && verificationPending) {
+    return (
+      <div className="auth-page container auth-flow-page">
+        <section className="auth-card auth-flow-card">
+          <div className="fieldset-head">
+            <span className="step-chip">Email verification</span>
+            <h1>Enter your 6-digit code</h1>
+            <p>Enter the verification code sent to your email.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="signup-code">6-digit verification code</label>
+            <input
+              id="signup-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={verificationCode}
+              onChange={(event) =>
+                setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+              }
+              disabled={busy}
+              autoFocus
+            />
+          </div>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button
+            type="button"
+            className="btn btn-primary btn-block auth-submit"
+            disabled={busy || !/^\d{6}$/.test(verificationCode)}
+            onClick={() => void submitSignup()}
+          >
+            {busy ? 'Verifying…' : 'Verify code'}
+          </button>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="auth-page container">
       <div className="auth-grid">
@@ -225,9 +264,8 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
             <em>Your choice.</em>
           </h1>
           <p>
-            We tell you what we collect before you sign up, ask for separate
-            consent, and keep a record of your choices. This follows Zimbabwe's
-            Cyber and Data Protection Act [Chapter 12:07] and POTRAZ guidelines.
+            We explain how personal data is used before you sign up and keep a record
+            of your consent choices.
           </p>
           <ul className="welcome-list">
             <li>
@@ -261,8 +299,8 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
               <div>
                 <strong>Your rights</strong>
                 <p>
-                  Ask for access, correction, deletion or withdrawal at{' '}
-                  {PRIVACY_EMAIL}. You can also complain to POTRAZ.
+                  Ask about your data or your consent choices at{' '}
+                  {PRIVACY_EMAIL}.
                 </p>
               </div>
             </li>
@@ -273,15 +311,6 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
               {CONTROLLER.name}, {CONTROLLER.address}
               <br />
               <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
-            </p>
-            <strong>POTRAZ complaints</strong>
-            <p>
-              {POTRAZ.name}
-              <br />
-              <a href={`mailto:${POTRAZ.email}`}>{POTRAZ.email}</a> ·{' '}
-              <a href={`mailto:${POTRAZ.altEmail}`}>{POTRAZ.altEmail}</a>
-              <br />
-              {POTRAZ.phone}
             </p>
           </div>
         </aside>
@@ -343,7 +372,7 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                   </div>
                   {verificationPending && <div className="field">
                     <label htmlFor="signup-code">Email verification code</label>
-                    <input id="signup-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, ''))} disabled={busy} />
+                    <input id="signup-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} disabled={busy} />
                   </div>}
                 </div>
               )}
@@ -438,9 +467,8 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                   </li>
                   <li>
                     <strong>Your rights:</strong> access, correction, deletion of
-                    false or misleading data, objection, withdrawal of consent,
-                    and complaint to POTRAZ. See the full Privacy Notice for
-                    details.
+                    false or misleading data, objection and withdrawal of consent.
+                    See the full Privacy Notice for details.
                   </li>
                 </ul>
                 <a
@@ -509,11 +537,9 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                     disabled={busy}
                   />
                   <span>
-                    <strong>Cross-border transfer consent.</strong> I consent,
-                    where section 29(a) is the applicable legal basis, to the
-                    transfer of my personal data by Neon and Cloudflare and
-                    Neon as explained in the Privacy Notice. This choice does
-                    not replace required transfer safeguards or POTRAZ notice.
+                    <strong>Cross-border transfer consent.</strong> I understand that
+                    service providers may process my personal data outside Zimbabwe,
+                    as explained in the Privacy Notice, and I consent to that processing.
                     <em className="consent-tag">Required</em>
                   </span>
                 </label>
@@ -635,6 +661,16 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
                 </p>
               )}
 
+              <p className="auth-switch auth-forgot-password">
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => navigate('/forgot-password')}
+                >
+                  Forgot password?
+                </button>
+              </p>
+
               <div className="auth-notice">
                 <strong>Before you sign in</strong>
                 <p>
@@ -673,6 +709,153 @@ export function Auth({ mode: pageMode }: { mode: AuthMode }) {
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+
+export function PasswordReset({ mode }: { mode: 'request' | 'reset' }) {
+  const { navigate } = useApp()
+  const params = new URLSearchParams(window.location.search)
+  const token = params.get('token') ?? ''
+  const invalidToken = params.get('error') === 'INVALID_TOKEN'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+  const [complete, setComplete] = useState(false)
+
+  async function submit() {
+    if (busy || !neonAuthClient) {
+      if (!neonAuthClient) setError('Password recovery is not available right now.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      if (mode === 'request') {
+        const result = await neonAuthClient.requestPasswordReset({
+          email: email.trim().toLowerCase(),
+          redirectTo: new URL('/reset-password', window.location.origin).toString(),
+        })
+        if (result.error) throw new Error(result.error.message || 'Could not send reset instructions.')
+        setSent(true)
+      } else {
+        if (!token || invalidToken) throw new Error('This reset link is invalid or expired. Request a new one.')
+        if (password.length < 8) throw new Error('Use a password with at least 8 characters.')
+        if (password !== confirmPassword) throw new Error('The passwords do not match.')
+        const result = await neonAuthClient.resetPassword({ newPassword: password, token })
+        if (result.error) throw new Error(result.error.message || 'Could not reset your password.')
+        setComplete(true)
+      }
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-page container auth-flow-page">
+      <section className="auth-card auth-flow-card">
+        <div className="fieldset-head">
+          <span className="step-chip">Account access</span>
+          <h1>{mode === 'request' ? 'Forgot your password?' : complete ? 'Password updated' : 'Choose a new password'}</h1>
+          <p>
+            {mode === 'request'
+              ? sent
+                ? 'If an account uses that email, reset instructions are on the way.'
+                : 'Enter your account email and we will send you a password reset link.'
+              : complete
+                ? 'Your password has been changed. You can now sign in.'
+                : 'Choose a new password to finish recovering your account.'}
+          </p>
+        </div>
+
+        {!sent && !complete && mode === 'request' && (
+          <div className="field">
+            <label htmlFor="reset-email">Email</label>
+            <input
+              id="reset-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={busy}
+            />
+          </div>
+        )}
+
+        {!complete && mode === 'reset' && (
+          <div className="auth-credentials">
+            <div className="field">
+              <label htmlFor="reset-password">New password</label>
+              <input
+                id="reset-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={busy || invalidToken || !token}
+              />
+              <small className="field-hint">Use at least 8 characters.</small>
+            </div>
+            <div className="field">
+              <label htmlFor="reset-password-confirm">Confirm new password</label>
+              <input
+                id="reset-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                disabled={busy || invalidToken || !token}
+              />
+            </div>
+          </div>
+        )}
+
+        {invalidToken && mode === 'reset' && (
+          <p className="form-error" role="alert">
+            This reset link is invalid or expired. Request a new one to continue.
+          </p>
+        )}
+        {error && <p className="form-error" role="alert">{error}</p>}
+
+        {!sent && !complete && (
+          <button
+            type="button"
+            className="btn btn-primary btn-block auth-submit"
+            disabled={busy || (mode === 'request' ? !email.includes('@') : !token || invalidToken || password.length < 8 || password !== confirmPassword)}
+            onClick={() => void submit()}
+          >
+            {busy
+              ? 'Please wait…'
+              : mode === 'request'
+                ? 'Send reset link'
+                : 'Update password'}
+          </button>
+        )}
+
+        {(sent || complete || invalidToken || (mode === 'reset' && !token)) && (
+          <button
+            type="button"
+            className="btn btn-outline btn-block"
+            onClick={() => navigate(mode === 'reset' ? '/forgot-password' : '/login')}
+          >
+            {mode === 'reset' ? 'Request another reset link' : 'Back to sign in'}
+          </button>
+        )}
+        {(mode === 'request' && !sent || mode === 'reset' && !complete && !invalidToken && token) && (
+          <p className="auth-switch">
+            <button type="button" className="text-link" onClick={() => navigate('/login')}>
+              Back to sign in
+            </button>
+          </p>
+        )}
+      </section>
     </div>
   )
 }

@@ -56,7 +56,7 @@ npm run build
 - `src/worker/seed.ts` — local-preview sample data (never called on hosted sites).
 - `src/worker/auth.ts` — verifies Neon Auth JWTs and bootstraps the configured verified admin email.
 - `src/client/` — React interface: landing/search page, listing page, student dashboard, agent workspace, account setup, sign-up/log-in pages and legal pages.
-- `src/shared/` — types, room types, amenities, photo URL helpers and operator/POTRAZ contact details.
+- `src/shared/` — types, room types, amenities, photo URL helpers and operator/ contact details.
 - `public/demo/` — demo photos and hero image for local preview.
 - `tests/app.test.ts` — API tests.
 
@@ -70,7 +70,7 @@ npm run build
 
 For local development, copy `.dev.vars.example` to `.dev.vars` and set `DATABASE_URL` to a Neon connection string. Copy `.env.example` to `.env` to set the public `VITE_NEON_AUTH_URL`. Keep `.dev.vars` and `.env` private. The app already has the database and Neon Auth URLs for the connected Neon project; deployers must provide `DATABASE_URL` as a Cloudflare Worker secret. Demo seeding is disabled.
 
-## Sign-up, log-in and POTRAZ-aligned privacy
+## Sign-up, log-in and -aligned privacy
 
 Routes `/signup` and `/login` provide the account access pages. They include a layered privacy notice, separate required consent boxes for account processing, age (18+) and cross-border transfer, plus an unbundled optional marketing choice. Consent boxes are never pre-ticked. `/privacy` and `/terms` hold the full Privacy Notice and Terms of Use.
 
@@ -79,9 +79,9 @@ Consent is recorded in `profiles` (`terms_accepted_at`, `privacy_accepted_at`, `
 Before launch, the operator must confirm the real controller details and complete the legal steps that code cannot do:
 
 - Replace the placeholder contact details in `src/shared/legal.ts` (`privacy@campuskey.co.zw` and the Bulawayo address) with the real operator name, address, email and Data Protection Officer details.
-- Obtain the applicable POTRAZ data-controller licence, appoint and notify a qualified Data Protection Officer on Form DP2, and notify POTRAZ of processing activities.
-- Confirm processor locations and safeguards. The connected Neon project is in AWS us-east-2 (United States). Notify POTRAZ of intended transfers and establish a lawful transfer basis under sections 28–29 before public cross-border processing; a checkbox alone does not establish destination adequacy. Put written data processing agreements in place with Neon and Cloudflare.
-- Keep a record of processing activities, retention periods, and a data-subject request procedure. Establish tested breach detection and response, including Form DP3 to POTRAZ within 24 hours and high-risk data-subject notice within 72 hours.
+- Confirm any required registrations, data protection leadership and processing notifications before public launch.
+- Confirm processor locations and safeguards. The connected Neon project is in AWS us-east-2 (United States). Establish a lawful transfer basis under applicable law before public cross-border processing. Put written data processing agreements in place with Neon and Cloudflare.
+- Keep a record of processing activities, retention periods and a data-subject request procedure. Establish tested breach detection and response that meets applicable legal requirements.
 - Have a Zimbabwean lawyer review the Privacy Notice and Terms of Use. The text is a compliance-aligned template, not legal advice.
 
 ## Deploy to Cloudflare Workers
